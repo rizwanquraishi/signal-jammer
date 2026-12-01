@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Signal Jammer</title>
+    <meta
+      name="description"
+      content="Tune a live oscilloscope and radar display to lock onto hidden target signals amidst interference waves and noise rings."
+    />
+    <meta property="og:title" content="Signal Jammer" />
+    <meta
+      property="og:description"
+      content="Tune a live oscilloscope and radar display to lock onto hidden target signals amidst interference waves and noise rings."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Top HUD bar -->
+      <header class="hud-bar">
+        <div class="brand-zone">
+          <h1 class="brand-title">Signal Jammer</h1>
+        </div>
+
+        <div class="hud-metrics" aria-label="Game status">
+          <div class="metric-item">
+            <span class="metric-label">Level</span>
+            <span class="metric-value tabular-nums" id="hud-level">1</span>
+          </div>
+          <span class="metric-sep" aria-hidden="true">/</span>
+          <div class="metric-item">
+            <span class="metric-label">Score</span>
+            <span class="metric-value tabular-nums" id="hud-score">0</span>
+          </div>
+          <span class="metric-sep" aria-hidden="true">/</span>
+          <div class="metric-item">
+            <span class="metric-label">Lock</span>
+            <span class="metric-value tabular-nums accent-cyan" id="hud-lock">0%</span>
+          </div>
+          <span class="metric-sep" aria-hidden="true">/</span>
+          <div class="metric-item">
+            <span class="metric-label">Time</span>
+            <span class="metric-value tabular-nums" id="hud-timer">45.0s</span>
+          </div>
+          <span class="metric-sep hide-mobile" aria-hidden="true">/</span>
+          <div class="metric-item hide-mobile">
+            <span class="metric-label">Best</span>
+            <span class="metric-value tabular-nums" id="hud-best">0</span>
+          </div>
+        </div>
+
+        <div class="hud-actions">
+          <button
+            type="button"
+            class="btn btn-ghost"
+            id="btn-help"
+            aria-haspopup="dialog"
+            aria-controls="modal-help"
+          >
+            How to Play
+          </button>
+          <button
+            type="button"
+            class="btn btn-ghost"
+            id="btn-mute"
+            aria-pressed="false"
+          >
+            Sound On
+          </button>
+        </div>
+      </header>
+
+      <!-- Main interactive console -->
+      <main class="console-grid">
+        <!-- Oscilloscope & radar stage -->
+        <section class="scope-stage" aria-label="Oscilloscope and radar display">
+          <div class="scope-header">
+            <div class="wave-legend" aria-label="Waveform legend">
+              <span class="legend-item">
+                <span class="legend-line legend-target" aria-hidden="true"></span>
+                Target
+              </span>
+              <span class="legend-item">
+                <span class="legend-line legend-player" aria-hidden="true"></span>
+                Tuned
+              </span>
+              <span class="legend-item">
+                <span class="legend-line legend-noise" aria-hidden="true"></span>
+                Interference
+              </span>
+            </div>
+            <div class="scope-status tabular-nums" id="scope-status">
+              Ready to scan
+            </div>
+          </div>
+
+          <div class="canvas-frame">
+            <canvas id="scope-canvas"></canvas>
+
+            <!-- Start / Level Clear / Game Over overlay inside the scope frame -->
+            <div class="stage-overlay" id="stage-overlay">
+              <div class="overlay-card" id="overlay-card">
+                <p class="overlay-kicker" id="overlay-kicker">Band 20.0 – 120.0 MHz</p>
+                <h2 class="overlay-title" id="overlay-title">Lock the Hidden Carrier</h2>
+                <p class="overlay-body" id="overlay-body">
+                  Match your tuned wave to the target signal across moving interference and noise rings, then engage the lock before time runs out.
+                </p>
+                <div class="overlay-stats" id="overlay-stats" hidden>
+                  <div class="stat-cell">
+                    <span class="stat-label">Round Bonus</span>
+                    <span class="stat-val tabular-nums" id="stat-bonus">+0</span>
+                  </div>
+                  <div class="stat-cell">
+                    <span class="stat-label">Total Score</span>
+                    <span class="stat-val tabular-nums" id="stat-total">0</span>
+                  </div>
+                  <div class="stat-cell">
+                    <span class="stat-label">Best Score</span>
+                    <span class="stat-val tabular-nums" id="stat-best">0</span>
+                  </div>
+                </div>
+                <div class="overlay-actions">
+                  <button type="button" class="btn btn-primary" id="btn-overlay-primary">
+                    Start Game
+                  </button>
+                  <button type="button" class="btn btn-secondary" id="btn-overlay-secondary">
+                    How to Play
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Frequency spectrum meter bar -->
+          <div class="meter-frame">
+            <div class="meter-header">
+              <span class="meter-title">Frequency Spectrum</span>
+              <span class="meter-readout tabular-nums" id="meter-readout">70.0 MHz</span>
+            </div>
+            <canvas id="freq-meter-canvas"></canvas>
+          </div>
+        </section>
+
+        <!-- Tuning control deck -->
+        <aside class="control-deck" aria-label="Signal tuning controls">
+          <div class="alignment-panel">
+            <div class="alignment-row">
+              <span class="control-label">Signal Match</span>
+              <span class="alignment-value tabular-nums" id="match-readout">0%</span>
+            </div>
+            <div class="match-track" aria-hidden="true">
+              <div class="match-fill" id="match-fill"></div>
+            </div>
+            <div class="axis-readout tabular-nums" id="axis-status">
+              <span id="axis-freq">Freq: Off</span>
+              <span aria-hidden="true">·</span>
+              <span id="axis-phase">Phase: Off</span>
+              <span aria-hidden="true">·</span>
+              <span id="axis-gain">Gain: Off</span>
+            </div>
+          </div>
+
+          <div class="sliders-group">
+            <!-- Frequency slider -->
+            <div class="control-block">
+              <div class="control-top">
+                <label class="control-label" for="slider-freq">Frequency</label>
+                <div class="control-value-group">
+                  <span class="control-value tabular-nums" id="val-freq">70.0 MHz</span>
+                  <span class="key-hint" title="Arrow Left/Right or A/D">A / D</span>
+                </div>
+              </div>
+              <div class="slider-row">
+                <button
+                  type="button"
+                  class="step-btn"
+                  data-target="freq"
+                  data-delta="-0.5"
+                  aria-label="Decrease frequency"
+                >
+                  −
+                </button>
+                <input
+                  type="range"
+                  id="slider-freq"
+                  min="20"
+                  max="120"
+                  step="0.1"
+                  value="70"
+                />
+                <button
+                  type="button"
+                  class="step-btn"
+                  data-target="freq"
+                  data-delta="0.5"
+                  aria-label="Increase frequency"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
+            <!-- Fine phase slider -->
+            <div class="control-block">
+              <div class="control-top">
+                <label class="control-label" for="slider-phase">Fine Phase</label>
+                <div class="control-value-group">
+                  <span class="control-value tabular-nums" id="val-phase">0°</span>
+                  <span class="key-hint" title="Arrow Up/Down or W/S">W / S</span>
+                </div>
+              </div>
+              <div class="slider-row">
+                <button
+                  type="button"
+                  class="step-btn"
+                  data-target="phase"
+                  data-delta="-5"
+                  aria-label="Decrease phase"
+                >
+                  −
+                </button>
+                <input
+                  type="range"
+                  id="slider-phase"
+                  min="-180"
+                  max="180"
+                  step="1"
+                  value="0"
+                />
+                <button
+                  type="button"
+                  class="step-btn"
+                  data-target="phase"
+                  data-delta="5"
+                  aria-label="Increase phase"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
+            <!-- Gain slider -->
+            <div class="control-block">
+              <div class="control-top">
+                <label class="control-label" for="slider-gain">Gain</label>
+                <div class="control-value-group">
+                  <span class="control-value tabular-nums" id="val-gain">100%</span>
+                  <span class="key-hint" title="Q and E keys">Q / E</span>
+                </div>
+              </div>
+              <div class="slider-row">
+                <button
+                  type="button"
+                  class="step-btn"
+                  data-target="gain"
+                  data-delta="-4"
+                  aria-label="Decrease gain"
+                >
+                  −
+                </button>
+                <input
+                  type="range"
+                  id="slider-gain"
+                  min="40"
+                  max="160"
+                  step="1"
+                  value="100"
+                />
+                <button
+                  type="button"
+                  class="step-btn"
+                  data-target="gain"
+                  data-delta="4"
+                  aria-label="Increase gain"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="deck-actions">
+            <button type="button" class="btn btn-lock" id="btn-lock">
+              <span id="btn-lock-label">Lock Signal</span>
+              <span class="lock-key">Space</span>
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-restart">
+              Restart
+            </button>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <!-- How to Play modal -->
+    <div
+      class="modal-backdrop"
+      id="modal-help"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="help-title"
+      hidden
+    >
+      <div class="modal-panel">
+        <div class="modal-header">
+          <h2 class="modal-title" id="help-title">How to Play</h2>
+          <button
+            type="button"
+            class="btn btn-ghost"
+            id="btn-help-close"
+            aria-label="Close instructions"
+          >
+            Close
+          </button>
+        </div>
+        <div class="modal-body">
+          <ol class="help-steps">
+            <li>
+              <strong>Scan the Frequency Band:</strong> Watch the Frequency Spectrum bar for the pulsing signal peak, then tune your Frequency slider until your cyan wave wavelength matches the green target trace.
+            </li>
+            <li>
+              <strong>Align Phase and Gain:</strong> Use Fine Phase to line up the wave crests horizontally and Gain to match the wave height. Watch the three concentric radar lock rings turn green.
+            </li>
+            <li>
+              <strong>Hold or Toggle Lock:</strong> Once all three axes enter tolerance, press and hold <kbd>Space</kbd> or tap <strong>Lock Signal</strong> to charge Lock % to 100% before the timer expires.
+            </li>
+            <li>
+              <strong>Track Signal Drift:</strong> Higher levels add faster target drift, stronger interference waves, and tighter tolerances.
+            </li>
+          </ol>
+
+          <div class="shortcut-grid">
+            <div class="shortcut-row">
+              <span>Tune Frequency</span>
+              <span class="tabular-nums"><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd></span>
+            </div>
+            <div class="shortcut-row">
+              <span>Adjust Fine Phase</span>
+              <span class="tabular-nums"><kbd>↑</kbd> <kbd>↓</kbd> or <kbd>W</kbd> <kbd>S</kbd></span>
+            </div>
+            <div class="shortcut-row">
+              <span>Adjust Gain</span>
+              <span class="tabular-nums"><kbd>Q</kbd> <kbd>E</kbd></span>
+            </div>
+            <div class="shortcut-row">
+              <span>Lock Signal / Mute</span>
+              <span class="tabular-nums"><kbd>Space</kbd> / <kbd>M</kbd></span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary" id="btn-help-done">
+            Back to Console
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./script.js"></script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "Signal Jammer",
+  "description": "An interactive radar and oscilloscope signal-tuning web game.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
